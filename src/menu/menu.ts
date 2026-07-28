@@ -1,8 +1,9 @@
 /**
  * The lobby: three panes of the same smoked arena-board glass the scoreboard
- * wears — the menu speaks the board language now, not the old aero candy.
- * Centre = the wordmark + the PLAY slot; left = the CLUB SHEET (persistent
- * stats for all six of you, both positions, AURA last); right = how to play.
+ * wears — the menu speaks the board language, dark and to the point.
+ * Centre = the wordmark + the PLAY slot; left = THE LEDGER (persistent
+ * stats for all six of you, both positions, AURA last — the numbers this
+ * crew takes deadly seriously); right = the code of the court.
  * Each panel is a canvas texture on a plane; MenuSystem raycasts the
  * controllers for hover + click and maps the hit UV to an action zone (the
  * exact mechanism Iron Balls used — it was too good not to harvest).
@@ -24,8 +25,8 @@ import { rally } from '../game/state.js';
 import { park } from '../net/parkState.js';
 import { drawWordmark } from '../arena/banner.js';
 import {
-  AERO,
-  aeroFont,
+  SIGNAL,
+  hudFont,
   BOARD,
   boardAccent,
   boardButton,
@@ -34,7 +35,7 @@ import {
   boardPanel,
   letterTrack,
   roundPath,
-} from '../ui/aero.js';
+} from '../ui/street.js';
 
 export type PanelId = 'play' | 'stats' | 'howto' | 'pause';
 
@@ -120,7 +121,7 @@ function drawPlay(ctx: CanvasRenderingContext2D, hover: boolean): void {
   ctx.fill();
   ctx.restore();
 
-  boardButton(ctx, 86, 126, PW - 172, 68, 'PLAY', AERO.lime, hover);
+  boardButton(ctx, 86, 126, PW - 172, 68, 'PLAY', SIGNAL.lime, hover);
 
   // The park slot — its label doubles as the connection status line.
   const parkLabel =
@@ -137,7 +138,7 @@ function drawPlay(ctx: CanvasRenderingContext2D, hover: boolean): void {
     PW - 232,
     46,
     `BOTS: ${app.difficulty === 'pro' ? 'PRO' : 'CASUAL'}`,
-    app.difficulty === 'pro' ? AERO.sun : AERO.aqua,
+    app.difficulty === 'pro' ? SIGNAL.sun : SIGNAL.aqua,
     hover,
   );
   boardButton(
@@ -146,17 +147,17 @@ function drawPlay(ctx: CanvasRenderingContext2D, hover: boolean): void {
     322,
     PW - 232,
     46,
-    app.view === 'pavilion' ? 'VIEW: PAVILION' : 'VIEW: PASSTHROUGH',
-    app.view === 'pavilion' ? AERO.violet : AERO.aqua,
+    app.view === 'pavilion' ? 'VIEW: UNDERPASS' : 'VIEW: PASSTHROUGH',
+    app.view === 'pavilion' ? SIGNAL.violet : SIGNAL.aqua,
     hover,
   );
 
   // Callsign row: the name other punters see, with the reroll die.
   boardLabel(ctx, 'CALLSIGN', 92, 396, 'left', 16);
   boardGlow(ctx, park.callsign, 196, 396, 20, '#7ed6ff', 'left', 800);
-  boardButton(ctx, 368, 382, 48, 28, '⟳', AERO.aqua, hover);
+  boardButton(ctx, 368, 382, 48, 28, '⟳', SIGNAL.aqua, hover);
 
-  ctx.font = aeroFont(17, 700);
+  ctx.font = hudFont(17, 700);
   ctx.textAlign = 'center';
   ctx.fillStyle = BOARD.slate;
   ctx.fillText(
@@ -181,13 +182,13 @@ function hitPlay(u: number, v: number): MenuAction | null {
   return null;
 }
 
-/** Left — the CLUB SHEET: lifetime numbers for every player, both jobs. */
+/** Left — THE LEDGER: lifetime numbers for every player, both jobs. */
 function drawStats(ctx: CanvasRenderingContext2D, hover: boolean): void {
   const W = 640;
   const H = 480;
   boardPanel(ctx, 8, 8, W - 16, H - 16, 34);
   ctx.textBaseline = 'middle';
-  boardGlow(ctx, 'CLUB SHEET', W / 2, 52, 40, BOARD.value, 'center');
+  boardGlow(ctx, 'THE LEDGER', W / 2, 52, 40, BOARD.value, 'center');
 
   const cols = [172, 226, 280, 334, 388, 442, 496, 550, 604];
   const heads = ['GLS', 'AST', 'SHT', 'SAV', 'GK⌀', 'PAS', 'H-V', 'CMB', 'AURA'];
@@ -200,13 +201,13 @@ function drawStats(ctx: CanvasRenderingContext2D, hover: boolean): void {
   let y = 150;
   for (const p of roster) {
     ctx.textAlign = 'left';
-    ctx.font = aeroFont(19, 900);
+    ctx.font = hudFont(19, 900);
     ctx.fillStyle = `#${p.accent.toString(16).padStart(6, '0')}`;
     ctx.fillText('●', 26, y);
     ctx.fillStyle = boardAccent(p.accent);
     ctx.fillText(p.name, 50, y);
     ctx.textAlign = 'center';
-    ctx.font = aeroFont(19, 700);
+    ctx.font = hudFont(19, 700);
     ctx.fillStyle = BOARD.value;
     const s = p.stats;
     const row = [s.goals, s.assists, s.shots, s.saves, avgKeeperTime(p), s.passes, s.halfVolleys, s.bestCombo];
@@ -217,14 +218,14 @@ function drawStats(ctx: CanvasRenderingContext2D, hover: boolean): void {
     if (s.aura > 0) boardGlow(ctx, `+${s.aura}`, cols[8], y, 19, '#ffd700', 'center');
     else if (s.aura < 0) boardGlow(ctx, String(s.aura), cols[8], y, 19, '#c86bff', 'center');
     else {
-      ctx.font = aeroFont(19, 900);
+      ctx.font = hudFont(19, 900);
       ctx.fillStyle = BOARD.slate;
       ctx.fillText('0', cols[8], y);
     }
     y += 44;
   }
 
-  boardButton(ctx, W / 2 - 110, H - 62, 220, 42, 'RESET SHEET', AERO.danger, hover);
+  boardButton(ctx, W / 2 - 110, H - 62, 220, 42, 'BURN THE LEDGER', SIGNAL.danger, hover);
 }
 
 function hitStats(u: number, v: number): MenuAction | null {
@@ -234,11 +235,11 @@ function hitStats(u: number, v: number): MenuAction | null {
   return null;
 }
 
-/** Right — how to play. */
+/** Right — the code of the court. */
 function drawHowto(ctx: CanvasRenderingContext2D, _hover: boolean): void {
   boardPanel(ctx, 8, 8, PW - 16, PH - 16, 34);
   ctx.textBaseline = 'middle';
-  boardGlow(ctx, 'THE RULES', PW / 2, 52, 40, AERO.sun, 'center');
+  boardGlow(ctx, 'THE CODE', PW / 2, 52, 40, SIGNAL.sun, 'center');
 
   const lines: Array<[string, string]> = [
     ['KEEP IT UP', 'slap it — palms, fingers, or HEAD it'],
@@ -253,10 +254,10 @@ function drawHowto(ctx: CanvasRenderingContext2D, _hover: boolean): void {
   let y = 96;
   for (const [head, body] of lines) {
     ctx.textAlign = 'left';
-    ctx.font = aeroFont(18, 900);
+    ctx.font = hudFont(18, 900);
     ctx.fillStyle = '#7ed6ff';
     ctx.fillText(head, 36, y);
-    ctx.font = aeroFont(17, 700);
+    ctx.font = hudFont(17, 700);
     ctx.fillStyle = BOARD.value;
     ctx.fillText(body, 172, y);
     y += 33;
@@ -264,7 +265,7 @@ function drawHowto(ctx: CanvasRenderingContext2D, _hover: boolean): void {
   // The last law gets the real letters: a mini T·W·O·T track, fully lit.
   letterTrack(ctx, 152, y - 13, 24, 26, 5, 4);
   ctx.textAlign = 'left';
-  ctx.font = aeroFont(17, 700);
+  ctx.font = hudFont(17, 700);
   ctx.fillStyle = BOARD.value;
   ctx.fillText('concede 4 and face the slap line: ±AURA', 172, y);
   ctx.textAlign = 'center';
@@ -278,19 +279,19 @@ function drawPause(ctx: CanvasRenderingContext2D, hover: boolean): void {
   boardPanel(ctx, 8, 8, PW - 16, PH - 16, 34);
   ctx.textBaseline = 'middle';
   boardGlow(ctx, 'PAUSED', PW / 2, 56, 46, BOARD.value, 'center');
-  boardButton(ctx, 96, 104, PW - 192, 70, 'RESUME', AERO.lime, hover);
+  boardButton(ctx, 96, 104, PW - 192, 70, 'RESUME', SIGNAL.lime, hover);
   boardButton(
     ctx,
     96,
     190,
     PW - 192,
     70,
-    app.view === 'pavilion' ? 'VIEW: PAVILION' : 'VIEW: PASSTHROUGH',
-    app.view === 'pavilion' ? AERO.violet : AERO.aqua,
+    app.view === 'pavilion' ? 'VIEW: UNDERPASS' : 'VIEW: PASSTHROUGH',
+    app.view === 'pavilion' ? SIGNAL.violet : SIGNAL.aqua,
     hover,
   );
-  boardButton(ctx, 96, 276, PW - 192, 70, 'LEAVE — LOBBY', AERO.danger, hover);
-  ctx.font = aeroFont(19, 700);
+  boardButton(ctx, 96, 276, PW - 192, 70, 'LEAVE — LOBBY', SIGNAL.danger, hover);
+  ctx.font = hudFont(19, 700);
   ctx.textAlign = 'center';
   ctx.fillStyle = BOARD.slate;
   ctx.fillText('press A to dismiss', PW / 2, 368);

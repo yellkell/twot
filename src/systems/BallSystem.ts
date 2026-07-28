@@ -260,7 +260,7 @@ export class BallSystem extends createSystem({}) {
       }
     }
 
-    // A generous invisible sports hall keeps the ball in the room. The
+    // A generous invisible court volume keeps the ball in the room. The
     // ceiling sits well above the fence so clearing it stays possible, and
     // the side walls beyond the fence's 16 m span wherever it's anchored.
     const WALL = 14;

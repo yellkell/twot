@@ -1,8 +1,8 @@
 /**
- * KEEP IT UP tunables — the game is a British playground classic reborn in a
- * frutiger-aero sports centre: one goalkeeper, five attackers arced around the
- * goal like a basketball three-point line, and a great big ball you keep off
- * the floor with GREAT BIG RUBBER SPORTS HANDS.
+ * KEEP IT UP tunables — the game is a British playground classic dragged into
+ * the back streets of a neon city: one goalkeeper, five attackers arced around
+ * the goal like a basketball three-point line, and a great big ball you keep
+ * off the floor with GREAT BIG RUBBER SPORTS HANDS.
  *
  * The loop: keep it up between you. After the THIRD different player touches
  * it the ball is LIVE — anyone can slap it at the goal, or keep rallying to
@@ -89,7 +89,7 @@ export const COURT = {
   lineWidth: 0.06,
 };
 
-/** Five-a-side goal, sports-centre spec: 3 m wide, 2 m tall. */
+/** Five-a-side goal, street spec: 3 m wide, 2 m tall. */
 export const GOAL = {
   width: 3.0,
   height: 2.0,
@@ -100,7 +100,7 @@ export const GOAL = {
 };
 
 /**
- * The chain-link fence behind the goal — every sports centre has one.
+ * The chain-link fence behind the goal — every backstreet cage has one.
  * It stands at the back of the net, runs WIDER than the whole platform arc
  * and nearly THREE GOALS high. Balls bounce off it and the rally stays alive; put
  * one over it (or wide past its edge) and YOU'RE in goal — and at this
@@ -237,7 +237,7 @@ export const RALLY = {
   rotateTime: 2.2,
 };
 
-/** The five bots you share the sports centre with. */
+/** The five bots you share the corner with. */
 export const BOT = {
   /** Reach: they can play a ball this far from their station centre. */
   reach: 1.35,
@@ -268,24 +268,26 @@ export const BOT = {
 export const LOST_BALL_TIMEOUT = 8;
 
 /**
- * Frutiger-aero sports centre palette: gloss white, swimming-pool aqua, lime
- * energy, one warm accent — plus the fire ramp riding underneath it all.
+ * Backstreet neon palette: night-city dark under everything, and every accent
+ * is a light source — electric cyan, acid green, sodium orange, hot magenta —
+ * spray-can colours against wet concrete, plus the fire ramp riding
+ * underneath it all. The old aero key names survive; the optimism didn't.
  */
 export const PALETTE = {
-  sky: 0x7ec9f5,
-  aqua: 0x29b6f6,
-  aquaDeep: 0x0b62a8,
-  lime: 0x9be82a,
-  sun: 0xffb226,
-  bubblegum: 0xff7ac8,
-  violet: 0x9a7bff,
-  white: 0xf7fbff,
-  glassWhite: 0xeaf6ff,
-  courtBlue: 0x1e7fc4,
+  sky: 0x0b1020, // light-polluted night, not a daytime sky
+  aqua: 0x2fd9ff, // electric cyan — signage, lasers, your accent
+  aquaDeep: 0x0a2e40,
+  lime: 0xb4ff2e, // acid green — the LIVE colour
+  sun: 0xffa41c, // sodium-vapour orange
+  bubblegum: 0xff3fa4, // hot magenta neon
+  violet: 0xa46bff,
+  white: 0xe9f1f4,
+  glassWhite: 0xc9dbe4,
+  courtBlue: 0x3b7ef6, // electric blue
   ember: 0xff7a18, // the fire keeps its Iron Balls soul
   flame: 0xffc04d,
   whiteHot: 0xfff3cf,
-  charcoal: 0x191b22,
+  charcoal: 0x14161c,
   auraPlus: 0xffd700, // golden glow on the slapper
   auraMinus: 0x8b2dc4, // the shameful violet of a TWOTed keeper
 };

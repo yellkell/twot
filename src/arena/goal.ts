@@ -1,5 +1,5 @@
 /**
- * The five-a-side goal — glossy sports-centre steel: fat white round posts
+ * The five-a-side goal — battered council steel: fat white round posts
  * and crossbar with aqua trim rings, a net cage of soft white lines behind,
  * and a lime kick-plate skirt. Built in goal-local coordinates: the goal
  * LINE runs along x at z = 0 and the mouth opens toward +z (the arc);

@@ -7,7 +7,7 @@
  *    dead ball, closest player restarts), the lost-ball watchdog, and any
  *    pending SAVE — which starts the ROTATION CEREMONY: the lineup rotates
  *    (shooter into goal, keeper to a far platform, everyone between shuffles
- *    toward the centre) and the whole sports centre GLIDES around the human
+ *    toward the centre) and the whole court GLIDES around the human
  *    to their new station.
  *  - DEAD: counts down to the next serve. SERVE: waits for the opening slap
  *    (the strike resolver flips the phase).
@@ -112,7 +112,7 @@ export class GameFlowSystem extends createSystem({}) {
     playerById(keeperId()).stats.keeperStints += 1;
     syncStations();
     anchorToHuman();
-    resetRally(human.id); // you serve first — it's your sports centre
+    resetRally(human.id); // you serve first — it's your corner
     rally.phase = 'serve';
     ball.pos.set(0, BALL.serveHeight, -BALL.serveAhead);
     sfx.kickoffWhistle();
@@ -244,7 +244,7 @@ export class GameFlowSystem extends createSystem({}) {
     p.timer -= delta;
 
     if (playerById(p.victim).isHuman) {
-      // YOU lost: the sports centre drags you down the line, slapper by
+      // YOU lost: the street drags you down the line, slapper by
       // slapper. Glide the arena so you stand presented before each one.
       const t = anchorTargetFor(this.punishPose());
       const root = arenaRefs.root;
@@ -337,7 +337,7 @@ export class GameFlowSystem extends createSystem({}) {
     persist();
   }
 
-  /** Glide the whole sports centre to the human's new station. */
+  /** Glide the whole court to the human's new station. */
   private tickRotation(delta: number): void {
     rally.rotateTimer -= delta;
     if (this.glideFrom && this.glideTo) {

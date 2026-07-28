@@ -2,7 +2,7 @@
  * Tiny WebAudio sound kit — every sound is synthesised at runtime (no asset
  * files to ship or load). The synth toolkit (`tone`, `whooshNoise`, `clank`,
  * `servo`) is harvested straight from Iron Balls; the sound set on top is
- * retuned for a sports centre: rubber thwacks, a pea whistle, pentatonic
+ * retuned for the night court: rubber thwacks, a pea whistle, pentatonic
  * combo bells, an air horn and a crowd that lives in bandpassed noise.
  *
  * The AudioContext can only start inside a user gesture, so we unlock it on
@@ -318,7 +318,7 @@ export function punishSlap(): void {
   [1175, 1568].forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.12, gain: 0.08, delay: 0.12 + i * 0.08 }));
 }
 
-/** UI: a bubble popping (this is an aero game now). */
+/** UI: a bubble popping — one soft sound the street never sanded off. */
 export function uiClick(): void {
   tone({ freq: 620, to: 940, type: 'sine', dur: 0.06, gain: 0.12 });
   whooshNoise(0.03, 0.05, 1200, 2600);

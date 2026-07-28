@@ -30,7 +30,7 @@ const container = document.getElementById('scene-container') as HTMLDivElement;
 
 World.create(container, {
   // Offer an immersive-AR (passthrough) session as soon as the page is
-  // interacted with — KEEP IT UP plays in your real sports hall.
+  // interacted with — KEEP IT UP plays in your real back alley.
   xr: {
     sessionMode: SessionMode.ImmersiveAR,
     offer: 'always',
@@ -56,7 +56,7 @@ World.create(container, {
   // ~0.2 stays under the visible threshold (reported ≈0.34).
   world.renderer.xr.setFoveation(0);
 
-  // See far: the pavilion's sky dome (380 m) and mountains (235 m) must
+  // See far: the night sky dome (380 m) and the skyline ring (150 m) must
   // never clip in and out as you pitch your head — that reads as the whole
   // horizon lurching. Three propagates this to the XR session's depthFar.
   world.camera.far = 800;
@@ -81,7 +81,7 @@ World.create(container, {
   world.registerSystem(MenuSystem);
   world.registerSystem(HudSystem);
   world.registerSystem(FXSystem);
-  // The lakeside pavilion backdrop (toggled against passthrough).
+  // The underpass night-court backdrop (toggled against passthrough).
   world.registerSystem(PavilionSystem);
 
   // Dev-only handle so headless harness scripts can reach the live World

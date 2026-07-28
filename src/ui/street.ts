@@ -1,26 +1,37 @@
 /**
- * The shared 2D-canvas drawing kit: the AERO palette (swimming-pool blues,
- * lime energy, candy signals — the sports-centre optimism the game was born
- * with) plus THE ARENA BOARD KIT below — the smoked dark scoreboard glass
- * that every surface now wears: the goal HUD, the title banner, the pavilion
- * LED feed and the lobby menu. One visual language, one file (the same job
- * industrial.ts did for Iron Balls).
+ * The shared 2D-canvas drawing kit — the STREET SIGNAL palette (electric
+ * cyan, acid green, sodium orange: spray-can colour used only as light
+ * against the dark) plus THE ARENA BOARD KIT below — the smoked black
+ * scoreboard glass every surface wears: the goal HUD, the title banner, the
+ * back-wall LED feed and the lobby menu. It reads like kit that's been
+ * bolted to a wall for years and never once lied about a stat. One visual
+ * language, one file (the same job aero.ts did when this was a leisure
+ * centre — the optimism got painted over).
  */
 
-export const AERO = {
-  // The signal palette — on the dark board, colour is used ONLY as signal:
-  // lime = live/go, sun = heat, red = danger/letters, violet = the pavilion
-  // + shame aura, aqua = the water the whole sports centre swims in.
-  aqua: '#29b6f6',
-  lime: '#9be82a',
-  sun: '#ffb226',
-  violet: '#9a7bff',
-  danger: '#ff5252',
+export const SIGNAL = {
+  // On the dark board, colour is ONLY signal: lime = live/go, sun = heat,
+  // red = danger/letters, violet = shame aura, aqua = the neon the whole
+  // street runs on.
+  aqua: '#2fd9ff',
+  lime: '#b4ff2e',
+  sun: '#ffa41c',
+  violet: '#a46bff',
+  danger: '#ff3b30',
 };
 
-/** Rounded, friendly type — the anti-stencil. */
-export function aeroFont(px: number, weight = 800): string {
-  return `${weight} ${px}px 'Trebuchet MS', 'Segoe UI', Verdana, system-ui, sans-serif`;
+/**
+ * Tall, hard, condensed type — stencil energy, zero softness. Quest's
+ * Android browser resolves `sans-serif-condensed`; desktops pick up
+ * Bahnschrift / Arial Narrow / Impact.
+ */
+export function hudFont(px: number, weight = 800): string {
+  return `${weight} ${px}px 'Bahnschrift SemiBold Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif-condensed, 'Impact', sans-serif`;
+}
+
+/** Fixed-width digits for the numbers we take deadly seriously. */
+export function monoFont(px: number, weight = 700): string {
+  return `${weight} ${px}px 'Roboto Mono', 'Consolas', 'Courier New', monospace`;
 }
 
 export function roundPath(
@@ -38,25 +49,29 @@ export function roundPath(
 }
 
 // ---------------------------------------------------------------------------
-// THE ARENA BOARD KIT — the scoreboard's shared visual language: smoked dark
-// glass with an aqua rim glow, big white digits, dim slate labels, and colour
-// used only as signal (lime = live, amber = heat, red = letters/danger).
-// Used by the goal-mounted HUD and the pavilion LED board so both read as
-// one piece of kit.
+// THE ARENA BOARD KIT — the scoreboard's shared visual language: smoked black
+// glass with a cold cyan rim, a whisper of LED scanlines, big white digits,
+// dim slate labels, and colour used only as signal (lime = live, sodium =
+// heat, red = letters/danger). Used by the goal-mounted HUD and the back-wall
+// LED board so both read as one piece of kit.
 // ---------------------------------------------------------------------------
 
 export const BOARD = {
-  bgTop: '#060d15',
-  bgBottom: '#0c1b29',
-  rim: 'rgba(126,214,255,0.65)',
+  bgTop: '#05070c',
+  bgBottom: '#0b1119',
+  rim: 'rgba(47,217,255,0.55)',
   hairline: 'rgba(255,255,255,0.10)',
   inset: 'rgba(255,255,255,0.05)',
-  label: 'rgba(164,198,222,0.85)',
-  value: '#f4faff',
-  slate: 'rgba(190,214,232,0.65)',
+  label: 'rgba(150,178,196,0.85)',
+  value: '#eef6fa',
+  slate: 'rgba(176,198,214,0.62)',
 };
 
-/** The smoked-glass board face: dark gradient, glowing rim, whisper of gloss. */
+/**
+ * The smoked-glass board face: near-black gradient, cold neon rim, and a
+ * faint scanline raster — it's an LED panel someone wired up under a bridge,
+ * not a leisure-centre lens.
+ */
 export function boardPanel(
   ctx: CanvasRenderingContext2D,
   x: number, y: number, w: number, h: number,
@@ -69,19 +84,24 @@ export function boardPanel(
   ctx.fillStyle = g;
   ctx.fill();
 
-  // A faint aero lens so it still belongs to the sports centre.
   ctx.save();
   roundPath(ctx, x, y, w, h, radius);
   ctx.clip();
-  const lens = ctx.createLinearGradient(0, y, 0, y + h * 0.4);
-  lens.addColorStop(0, 'rgba(255,255,255,0.10)');
-  lens.addColorStop(1, 'rgba(255,255,255,0)');
+  // LED scanlines: a quiet horizontal raster across the whole face.
+  ctx.fillStyle = 'rgba(255,255,255,0.028)';
+  for (let sy = y + 3; sy < y + h; sy += 6) {
+    ctx.fillRect(x, sy, w, 1);
+  }
+  // A cold top sheen — streetlight catching the glass, not sunshine.
+  const lens = ctx.createLinearGradient(0, y, 0, y + h * 0.28);
+  lens.addColorStop(0, 'rgba(140,220,255,0.07)');
+  lens.addColorStop(1, 'rgba(140,220,255,0)');
   ctx.fillStyle = lens;
-  ctx.fillRect(x, y, w, h * 0.4);
+  ctx.fillRect(x, y, w, h * 0.28);
   ctx.restore();
 
   ctx.save();
-  ctx.shadowColor = 'rgba(70,180,255,0.8)';
+  ctx.shadowColor = 'rgba(47,217,255,0.7)';
   ctx.shadowBlur = 10;
   roundPath(ctx, x, y, w, h, radius);
   ctx.lineWidth = 2.5;
@@ -98,7 +118,7 @@ export function boardLabel(
   align: CanvasTextAlign = 'left',
   px = 21,
 ): void {
-  ctx.font = aeroFont(px, 800);
+  ctx.font = hudFont(px, 800);
   ctx.textAlign = align;
   ctx.fillStyle = BOARD.label;
   ctx.fillText(text.toUpperCase(), x, y);
@@ -114,7 +134,7 @@ export function boardGlow(
   align: CanvasTextAlign = 'left',
   weight = 900,
 ): void {
-  ctx.font = aeroFont(px, weight);
+  ctx.font = hudFont(px, weight);
   ctx.textAlign = align;
   ctx.save();
   ctx.shadowColor = color;
@@ -152,7 +172,7 @@ export function letterTrack(
 
   for (let i = 0; i < 4; i++) {
     const cx = leftX + i * (cellW + gap);
-    ctx.font = aeroFont(cellH * 0.62, 900);
+    ctx.font = hudFont(cellH * 0.62, 900);
     if (i < lit) {
       ctx.save();
       ctx.shadowColor = '#ff2617';
@@ -169,7 +189,7 @@ export function letterTrack(
   }
 }
 
-/** The LIVE lamp: a pill that burns lime when the ball can be buried. */
+/** The LIVE lamp: a pill that burns acid green when the ball can be buried. */
 export function liveLamp(
   ctx: CanvasRenderingContext2D,
   cx: number, cy: number, w: number, h: number,
@@ -179,12 +199,12 @@ export function liveLamp(
   ctx.textBaseline = 'middle';
   if (on) {
     ctx.save();
-    ctx.shadowColor = AERO.lime;
+    ctx.shadowColor = SIGNAL.lime;
     ctx.shadowBlur = 16;
-    ctx.fillStyle = AERO.lime;
+    ctx.fillStyle = SIGNAL.lime;
     ctx.fill();
     ctx.restore();
-    ctx.font = aeroFont(h * 0.58, 900);
+    ctx.font = hudFont(h * 0.58, 900);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#0a1a04';
     ctx.fillText('● LIVE', cx, cy + 1);
@@ -195,14 +215,14 @@ export function liveLamp(
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = BOARD.hairline;
     ctx.stroke();
-    ctx.font = aeroFont(h * 0.52, 800);
+    ctx.font = hudFont(h * 0.52, 800);
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255,255,255,0.30)';
     ctx.fillText('NOT LIVE', cx, cy + 1);
   }
 }
 
-/** Heat bar: an inset slot filling lime → amber → red as the ball cooks. */
+/** Heat bar: an inset slot filling lime → sodium → red as the ball cooks. */
 export function heatBar(
   ctx: CanvasRenderingContext2D,
   x: number, y: number, w: number, h: number,
@@ -217,7 +237,7 @@ export function heatBar(
   ctx.stroke();
   const k = Math.min(1, Math.max(0, t));
   if (k <= 0.02) return;
-  const color = k < 0.45 ? AERO.lime : k < 0.8 ? AERO.sun : AERO.danger;
+  const color = k < 0.45 ? SIGNAL.lime : k < 0.8 ? SIGNAL.sun : SIGNAL.danger;
   ctx.save();
   ctx.shadowColor = color;
   ctx.shadowBlur = 8;

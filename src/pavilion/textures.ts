@@ -941,3 +941,406 @@ export function balloonFabric(a: string, b: string, size = 512): Texture {
   addFbm(ctx, size, size, 40, 0.05);
   return canvasTexture(c, { srgb: true });
 }
+
+// ----------------------------------------------------------------------------
+// The back streets: asphalt, graffiti brick, skyline, neon
+// ----------------------------------------------------------------------------
+
+/**
+ * Cracked city asphalt, rained-on an hour ago: near-black aggregate with
+ * patch seams, cracks, and oil-sheen stains. The roughness map carries the
+ * puddles — dark (smooth) pools that catch the neon env map.
+ */
+export function asphalt(size = 1024): TextureSet {
+  const [c, ctx] = makeCanvas(size);
+  ctx.fillStyle = '#191a1e';
+  ctx.fillRect(0, 0, size, size);
+  addFbm(ctx, size, size, 22, 0.16, '#101014', '#2c2d33');
+  // Aggregate speckle.
+  for (let i = 0; i < 2600; i++) {
+    ctx.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.10)' : 'rgba(200,205,215,0.05)';
+    ctx.fillRect(R(0, size), R(0, size), 1.6, 1.6);
+  }
+  // Tar-snake crack repairs: dark meandering strokes.
+  ctx.strokeStyle = 'rgba(8,8,10,0.85)';
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    ctx.lineWidth = R(2, 5);
+    ctx.beginPath();
+    let x = R(0, size);
+    let y = R(0, size);
+    ctx.moveTo(x, y);
+    for (let s = 0; s < 7; s++) {
+      x += R(-size * 0.12, size * 0.12);
+      y += R(-size * 0.12, size * 0.12);
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  // Oil stains — faint iridescent blooms.
+  for (let i = 0; i < 6; i++) {
+    const x = R(0, size);
+    const y = R(0, size);
+    const r = R(30, 90);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(40,30,60,0.30)');
+    g.addColorStop(0.6, 'rgba(20,30,50,0.16)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Roughness: matte tarmac with smooth (dark) puddle pools.
+  const [rc, rctx] = makeCanvas(size / 2);
+  rctx.fillStyle = '#b4b4b4';
+  rctx.fillRect(0, 0, size / 2, size / 2);
+  addFbm(rctx, size / 2, size / 2, 18, 0.2);
+  for (let i = 0; i < 10; i++) {
+    const x = R(0, size / 2);
+    const y = R(0, size / 2);
+    const r = R(20, 70);
+    const g = rctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(30,30,30,0.9)');
+    g.addColorStop(0.7, 'rgba(60,60,60,0.5)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    rctx.fillStyle = g;
+    rctx.beginPath();
+    rctx.arc(x, y, r, 0, Math.PI * 2);
+    rctx.fill();
+  }
+  const [hc, hctx] = makeCanvas(256);
+  hctx.fillStyle = '#808080';
+  hctx.fillRect(0, 0, 256, 256);
+  addFbm(hctx, 256, 256, 28, 0.35);
+  return {
+    map: canvasTexture(c, { srgb: true }),
+    normalMap: canvasTexture(normalFromHeight(hc, 0.6)),
+    roughnessMap: canvasTexture(rc),
+  };
+}
+
+/** One spray-painted tag: outlined marker text, a bit drunk, with drips. */
+function sprayTag(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  px: number,
+  fill: string,
+  outline: string,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(R(-0.08, 0.08));
+  ctx.font = `900 ${px}px 'Bahnschrift', 'Arial Narrow', sans-serif-condensed, 'Impact', sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  // Soft overspray halo, then hard outline, then the fill coat.
+  ctx.shadowColor = fill;
+  ctx.shadowBlur = px * 0.35;
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = px * 0.16;
+  ctx.strokeText(text, 0, 0);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = fill;
+  ctx.fillText(text, 0, 0);
+  // Drips off the baseline.
+  const w = ctx.measureText(text).width;
+  ctx.strokeStyle = fill;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) {
+    const dx = R(-w / 2, w / 2);
+    ctx.lineWidth = R(2, 4.5);
+    ctx.beginPath();
+    ctx.moveTo(dx, px * 0.28);
+    ctx.lineTo(dx + R(-2, 2), px * 0.28 + R(px * 0.3, px * 0.9));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/**
+ * City brick, bombed with graffiti: sodium-stained courses of brick under
+ * layers of tags, throw-ups and stencils. Tiles along a wall (graffiti
+ * repeats read as different walls at a glance in the dark).
+ */
+export function graffitiBrick(size = 1024): TextureSet {
+  const [c, ctx] = makeCanvas(size, size / 2);
+  const h = size / 2;
+  // Mortar bed.
+  ctx.fillStyle = '#2a2624';
+  ctx.fillRect(0, 0, size, h);
+  // Brick courses — dark reds/browns, uneven tone.
+  const rows = 16;
+  const bh = h / rows;
+  for (let r = 0; r < rows; r++) {
+    const offset = r % 2 ? 0 : -0.5;
+    for (let bcol = -1; bcol < 12; bcol++) {
+      const bw = size / 11;
+      const x = (bcol + offset) * bw;
+      const tone = R(0, 1);
+      const rr = 62 + tone * 34;
+      const gg = 42 + tone * 20;
+      const bb = 36 + tone * 14;
+      ctx.fillStyle = `rgb(${rr | 0},${gg | 0},${bb | 0})`;
+      ctx.fillRect(x + 2, r * bh + 2, bw - 4, bh - 4);
+    }
+  }
+  addFbm(ctx, size, h, 30, 0.16, '#181310', '#4a3e34');
+  // Sodium-lamp staining down from the top; grime rising from the floor.
+  let g = ctx.createLinearGradient(0, 0, 0, h * 0.5);
+  g.addColorStop(0, 'rgba(120,84,30,0.28)');
+  g.addColorStop(1, 'rgba(120,84,30,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, h * 0.5);
+  g = ctx.createLinearGradient(0, h * 0.62, 0, h);
+  g.addColorStop(0, 'rgba(6,6,8,0)');
+  g.addColorStop(1, 'rgba(6,6,8,0.55)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, h * 0.62, size, h * 0.38);
+  // The bombing: layered tags in spray-can colours.
+  const cans: Array<[string, string]> = [
+    ['#2fd9ff', '#062a38'],
+    ['#b4ff2e', '#1a2e04'],
+    ['#ff3fa4', '#33041e'],
+    ['#ffa41c', '#301c02'],
+    ['#a46bff', '#1c0836'],
+    ['#eef6fa', '#101418'],
+  ];
+  const words = ['KEEP IT UP', 'AURA', 'HALF VOLLEY', 'x12', 'TWOT', 'LIVE', 'NO BOUNCE', 'SLAP'];
+  for (let i = 0; i < 10; i++) {
+    const [fill, outline] = cans[(R(0, cans.length) | 0) % cans.length];
+    const word = words[(R(0, words.length) | 0) % words.length];
+    sprayTag(ctx, word, R(size * 0.06, size * 0.94), R(h * 0.2, h * 0.8), R(34, 78), fill, outline);
+  }
+  // Quick one-line scrawls.
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 8; i++) {
+    const [fill] = cans[(R(0, cans.length) | 0) % cans.length];
+    ctx.strokeStyle = fill;
+    ctx.globalAlpha = 0.7;
+    ctx.lineWidth = R(2.5, 5);
+    ctx.beginPath();
+    let x = R(0, size);
+    let y = R(h * 0.15, h * 0.9);
+    ctx.moveTo(x, y);
+    for (let s = 0; s < 4; s++) {
+      x += R(20, 70);
+      y += R(-24, 24);
+      ctx.quadraticCurveTo(x - R(0, 30), y - R(-16, 16), x, y);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  const [hcv, hctx] = makeCanvas(512, 256);
+  hctx.fillStyle = '#808080';
+  hctx.fillRect(0, 0, 512, 256);
+  // Brick relief for the normal map: darker mortar grooves.
+  const rows2 = 16;
+  const bh2 = 256 / rows2;
+  hctx.strokeStyle = '#4c4c4c';
+  hctx.lineWidth = 3;
+  for (let r = 0; r <= rows2; r++) {
+    hctx.beginPath();
+    hctx.moveTo(0, r * bh2);
+    hctx.lineTo(512, r * bh2);
+    hctx.stroke();
+  }
+  addFbm(hctx, 512, 256, 40, 0.25);
+  const [rc, rctx] = makeCanvas(256, 128);
+  rctx.fillStyle = '#a6a6a6';
+  rctx.fillRect(0, 0, 256, 128);
+  addFbm(rctx, 256, 128, 20, 0.2);
+  return {
+    map: canvasTexture(c, { srgb: true }),
+    normalMap: canvasTexture(normalFromHeight(hcv, 0.85)),
+    roughnessMap: canvasTexture(rc),
+  };
+}
+
+/**
+ * The hero mural — one huge wildstyle TWOT piece on smog-dark concrete,
+ * painted for the wall the whole court looks at. Non-tiling.
+ */
+export function twotMural(size = 2048): TextureSet {
+  const [c, ctx] = makeCanvas(size, size / 2);
+  const h = size / 2;
+  ctx.fillStyle = '#232326';
+  ctx.fillRect(0, 0, size, h);
+  addFbm(ctx, size, h, 26, 0.18, '#141416', '#3a3a40');
+  // Grime top and bottom.
+  let g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, 'rgba(0,0,0,0.4)');
+  g.addColorStop(0.3, 'rgba(0,0,0,0)');
+  g.addColorStop(0.8, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(0,0,0,0.5)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, h);
+  // Backing burst — a spray sunrise behind the word.
+  g = ctx.createRadialGradient(size / 2, h * 0.52, 0, size / 2, h * 0.52, size * 0.42);
+  g.addColorStop(0, 'rgba(47,217,255,0.32)');
+  g.addColorStop(0.5, 'rgba(255,63,164,0.16)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, h);
+  // THE WORD. Chunky blocked letters, hard-shadowed, chrome-lit.
+  const word = 'TWOT';
+  const px = h * 0.62;
+  ctx.font = `900 ${px}px 'Bahnschrift', 'Arial Narrow', sans-serif-condensed, 'Impact', sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  const cx = size / 2;
+  const cy = h * 0.5;
+  // Drop block (3D extrusion) in deep violet.
+  ctx.fillStyle = '#1c0836';
+  for (let d = 14; d > 0; d -= 2) {
+    ctx.fillText(word, cx + d, cy + d);
+  }
+  // Outline + chrome fill.
+  ctx.strokeStyle = '#04141c';
+  ctx.lineWidth = px * 0.09;
+  ctx.strokeText(word, cx, cy);
+  const chrome = ctx.createLinearGradient(0, cy - px / 2, 0, cy + px / 2);
+  chrome.addColorStop(0, '#eafcff');
+  chrome.addColorStop(0.45, '#2fd9ff');
+  chrome.addColorStop(0.55, '#0b5a78');
+  chrome.addColorStop(1, '#b4ff2e');
+  ctx.fillStyle = chrome;
+  ctx.fillText(word, cx, cy);
+  // Shine slashes across the letters.
+  ctx.globalAlpha = 0.5;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = px * 0.02;
+  for (let i = 0; i < 4; i++) {
+    const sx = cx + R(-size * 0.26, size * 0.26);
+    ctx.beginPath();
+    ctx.moveTo(sx - px * 0.2, cy - px * 0.32);
+    ctx.lineTo(sx + px * 0.2, cy + px * 0.32);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // The creed, stencilled beneath.
+  ctx.font = `800 ${h * 0.075}px 'Bahnschrift', 'Arial Narrow', sans-serif-condensed, 'Impact', sans-serif`;
+  ctx.fillStyle = 'rgba(238,246,250,0.85)';
+  ctx.fillText('A U R A   I S   F O R E V E R', cx, h * 0.9);
+  // Side tags from the crew.
+  sprayTag(ctx, 'ONE KEEPER', size * 0.13, h * 0.16, h * 0.06, '#ffa41c', '#301c02');
+  sprayTag(ctx, 'FIVE SLAPPERS', size * 0.86, h * 0.14, h * 0.06, '#ff3fa4', '#33041e');
+  sprayTag(ctx, 'NO BOUNCE', size * 0.12, h * 0.84, h * 0.055, '#b4ff2e', '#1a2e04');
+  const [rc, rctx] = makeCanvas(256, 128);
+  rctx.fillStyle = '#9e9e9e';
+  rctx.fillRect(0, 0, 256, 128);
+  addFbm(rctx, 256, 128, 20, 0.2);
+  return {
+    map: canvasTexture(c, { srgb: true }),
+    roughnessMap: canvasTexture(rc),
+  };
+}
+
+/**
+ * A night skyline strip: black towers against the smog, windows lit in
+ * mixed sodium/cyan, a few crane lights blinking red. Use as map +
+ * emissiveMap on a far billboard ring. Tiles horizontally.
+ */
+export function cityscape(size = 2048): Texture {
+  const [c, ctx] = makeCanvas(size, size / 4);
+  const h = size / 4;
+  // Smog gradient behind the towers.
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, 'rgba(10,12,24,0)');
+  g.addColorStop(0.55, 'rgba(30,22,40,0.6)');
+  g.addColorStop(1, 'rgba(64,38,32,0.95)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, h);
+  // Towers, back rank then front rank.
+  for (const [tone, yMin, yMax] of [
+    ['#0c0e18', 0.34, 0.6],
+    ['#07080f', 0.5, 0.86],
+  ] as Array<[string, number, number]>) {
+    let x = 0;
+    while (x < size) {
+      const w = R(size * 0.02, size * 0.06);
+      const th = h * R(yMin, yMax);
+      ctx.fillStyle = tone;
+      ctx.fillRect(x, h - th, w, th);
+      // Windows: sparse lit grid.
+      const cols = Math.max(2, (w / 14) | 0);
+      const rows = Math.max(3, (th / 20) | 0);
+      for (let wx = 0; wx < cols; wx++) {
+        for (let wy = 0; wy < rows; wy++) {
+          if (rnd() > 0.22) continue;
+          const warm = rnd() < 0.55;
+          ctx.fillStyle = warm ? 'rgba(255,178,80,0.9)' : 'rgba(120,220,255,0.85)';
+          ctx.fillRect(
+            x + 3 + (wx * (w - 6)) / cols,
+            h - th + 4 + (wy * (th - 8)) / rows,
+            2.4,
+            3.6,
+          );
+        }
+      }
+      // Rooftop beacon on the tall ones.
+      if (th > h * 0.66 && rnd() < 0.5) {
+        ctx.fillStyle = 'rgba(255,60,60,0.95)';
+        ctx.fillRect(x + w / 2 - 1.5, h - th - 5, 3, 3);
+      }
+      x += w + R(2, size * 0.012);
+    }
+  }
+  // A couple of mega-signs bleeding colour into the smog.
+  for (const [x, tint] of [
+    [size * 0.18, 'rgba(255,63,164,0.5)'],
+    [size * 0.52, 'rgba(47,217,255,0.45)'],
+    [size * 0.8, 'rgba(255,164,28,0.5)'],
+  ] as Array<[number, string]>) {
+    const sg = ctx.createRadialGradient(x, h * 0.6, 0, x, h * 0.6, h * 0.5);
+    sg.addColorStop(0, tint);
+    sg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(x - h * 0.5, h * 0.1, h, h * 0.9);
+  }
+  return canvasTexture(c, { srgb: true });
+}
+
+/**
+ * A buzzing neon sign card: tube-glow text on a dead-black backing board.
+ * Map + emissiveMap on an unlit material so it burns through the night.
+ */
+export function neonSign(
+  text: string,
+  tint: string,
+  size = 512,
+  flickerGap = false,
+): Texture {
+  const [c, ctx] = makeCanvas(size, size / 4);
+  const h = size / 4;
+  ctx.fillStyle = '#050507';
+  ctx.fillRect(0, 0, size, h);
+  ctx.font = `800 ${h * 0.52}px 'Bahnschrift', 'Arial Narrow', sans-serif-condensed, 'Impact', sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  // Tube glow: layered shadow passes, then the bright core stroke.
+  ctx.shadowColor = tint;
+  for (const blur of [h * 0.5, h * 0.25, h * 0.1]) {
+    ctx.shadowBlur = blur;
+    ctx.strokeStyle = tint;
+    ctx.lineWidth = h * 0.045;
+    ctx.strokeText(text, size / 2, h * 0.52);
+  }
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = h * 0.022;
+  ctx.strokeText(text, size / 2, h * 0.52);
+  if (flickerGap) {
+    // One dead letter — paint it back out. Every real neon sign has one.
+    const w = ctx.measureText(text).width;
+    const x = size / 2 - w / 2 + w * R(0.1, 0.85);
+    ctx.fillStyle = 'rgba(5,5,7,0.88)';
+    ctx.fillRect(x, h * 0.14, h * 0.4, h * 0.76);
+  }
+  return canvasTexture(c, { srgb: true });
+}

@@ -1,15 +1,15 @@
 /**
- * Builds the sports centre. Everything lives under one `arena-root` group in
+ * Builds the court. Everything lives under one `arena-root` group in
  * ARENA-LOCAL coordinates — goal-line at the origin, mouth opening toward
  * +z, five attacker pedestals on the three-point arc — and the whole root is
  * re-anchored so that the HUMAN's current station lands exactly at the world
  * origin (your real floor IS your platform, Iron Balls style). When the
  * rotation law moves you into goal or out to a far platform, we move the
- * sports centre around you instead.
+ * court around you instead.
  *
- * The pedestals are the harvested Iron Balls octagon slabs, re-skinned
- * frutiger-aero: gloss white over an under-glow, an accent rim ring naming
- * each occupant.
+ * The pedestals are the harvested Iron Balls octagon slabs, re-skinned for
+ * the street: dark gloss over an under-glow, an accent rim ring naming each
+ * occupant like a lit kerbstone.
  */
 
 import {
@@ -144,12 +144,13 @@ export function buildArena(world: World): Object3D {
 
   createTitleBanner(root);
 
-  // --- Lighting: bright, clean sports-centre daylight ---
-  root.add(new HemisphereLight(0xdff3ff, 0xbfe6c8, 1.25));
-  const key = new PointLight(PALETTE.glassWhite, 6, 16);
+  // --- Lighting: floodlit night court — one hard sodium flood over the
+  // arc, cold blue fill, and neon spill in the goal mouth ---
+  root.add(new HemisphereLight(0x9db8e8, 0x4a3b28, 1.0));
+  const key = new PointLight(0xffd9a0, 7, 18);
   key.position.set(0, 4.2, COURT.arcRadius * 0.5);
   root.add(key);
-  const goalGlow = new PointLight(PALETTE.aqua, 2.5, 8);
+  const goalGlow = new PointLight(PALETTE.aqua, 3, 8);
   goalGlow.position.set(0, 2.4, -0.4);
   root.add(goalGlow);
 
@@ -200,7 +201,7 @@ export function anchorTarget(): AnchorTarget {
   return anchorTargetFor(stationPose(stationOf(human.id)));
 }
 
-/** Snap the sports centre onto the human's current station. */
+/** Snap the court onto the human's current station. */
 export function anchorToHuman(): void {
   const t = anchorTarget();
   const root = arenaRefs.root;

@@ -1,5 +1,5 @@
 /**
- * The scoreboard — a strip of aero glass bolted under the title banner above
+ * The scoreboard — a strip of smoked board glass bolted under the title banner above
  * the goal: session score, the big combo counter (which warms up as the ball
  * does), the LIVE lamp, who's in goal and how long they've held the gloves,
  * and the headline message line ("HALF VOLLEY!", "BAZZA TAKES THE GLOVES…").
@@ -21,7 +21,7 @@ import { ball, keeperId, rally } from '../game/state.js';
 import { arenaRefs } from '../arena/arena.js';
 import { twotBoard } from '../arena/banner.js';
 import {
-  aeroFont,
+  hudFont,
   BOARD,
   boardAccent,
   boardGlow,
@@ -31,7 +31,7 @@ import {
   letterTrack,
   liveLamp,
   roundPath,
-} from '../ui/aero.js';
+} from '../ui/street.js';
 
 const W = 1024;
 const H = 320;
@@ -113,7 +113,7 @@ export class HudSystem extends createSystem({}) {
     // Shrink to fit the band so nothing ever runs off the edge.
     const bandMaxW = W - 84;
     const fitPx = (text: string, target: number, weight: number): number => {
-      ctx.font = aeroFont(target, weight);
+      ctx.font = hudFont(target, weight);
       const w = ctx.measureText(text).width;
       return w > bandMaxW ? Math.floor(target * (bandMaxW / w)) : target;
     };
@@ -126,7 +126,7 @@ export class HudSystem extends createSystem({}) {
         .map(([id, n]) => `${playerById(id).name} ${n}`)
         .join('   ·   ');
       const line = goals ? `GOALS   ${goals}` : 'three touches make the ball LIVE';
-      ctx.font = aeroFont(fitPx(line, 26, 700), 700);
+      ctx.font = hudFont(fitPx(line, 26, 700), 700);
       ctx.textAlign = 'center';
       ctx.fillStyle = BOARD.slate;
       ctx.fillText(line, W / 2, 273);

@@ -1,9 +1,9 @@
 /**
- * Owns the lakeside pavilion: builds it once (hidden) into arena-root so it
+ * Owns the underpass: builds it once (hidden) into arena-root so it
  * re-anchors with the court, applies the persisted view choice, animates
- * the ambient life (water, boats, clouds) while visible, and keeps the LED
- * scoreboard running its live TWOT feed — score, combo, the letters of
- * shame, top scorers and the aura king.
+ * the ambient life (neon buzz, drones, lamp glows) while visible, and keeps
+ * the LED scoreboard running its live TWOT feed — score, combo, the letters
+ * of shame, top scorers and the aura king.
  */
 
 import { createSystem, Quaternion, Vector3 } from '@iwsdk/core';
@@ -12,10 +12,10 @@ import { playerById, roster } from '../game/roster.js';
 import { ball, keeperId, rally } from '../game/state.js';
 import { arenaRefs } from '../arena/arena.js';
 import { drawWordmark } from '../arena/banner.js';
-import { boardAccent } from '../ui/aero.js';
+import { boardAccent } from '../ui/street.js';
 import {
-  AERO,
-  aeroFont,
+  SIGNAL,
+  hudFont,
   BOARD,
   boardGlow,
   boardLabel,
@@ -23,7 +23,7 @@ import {
   heatBar,
   letterTrack,
   liveLamp,
-} from '../ui/aero.js';
+} from '../ui/street.js';
 import { buildPavilion, setPavilionView, tickPavilion, type PavilionRig } from '../pavilion/pavilion.js';
 
 const _head = new Vector3();
@@ -84,7 +84,7 @@ export class PavilionSystem extends createSystem({}) {
     boardPanel(ctx, 4, 4, W - 8, H - 8, 20);
 
     // Header: the wordmark (the O is a football, obviously) + who's in goal.
-    drawWordmark(ctx, 26, 34, 40, AERO.lime, 'left');
+    drawWordmark(ctx, 26, 34, 40, SIGNAL.lime, 'left');
     const gk = playerById(keeperId());
     boardGlow(ctx, `${gk.name} · ${Math.floor(rally.keeperClock)}s`, W - 26, 34, 26, boardAccent(gk.accent), 'right');
     const gkW = ctx.measureText(`${gk.name} · ${Math.floor(rally.keeperClock)}s`).width;
@@ -114,7 +114,7 @@ export class PavilionSystem extends createSystem({}) {
       .map(([id, n]) => `${playerById(id).name} ${n}`)
       .join('  ·  ');
     boardLabel(ctx, 'GOALS', 28, 262, 'left', 20);
-    ctx.font = aeroFont(22, 800);
+    ctx.font = hudFont(22, 800);
     ctx.textAlign = 'left';
     ctx.fillStyle = BOARD.value;
     ctx.fillText(goals || '— none yet —', 126, 262);

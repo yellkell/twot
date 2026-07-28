@@ -24,6 +24,7 @@ import { createMenu, createPausePanel, type Menu, type MenuAction, type MenuPane
 import { resetClub } from '../game/roster.js';
 import { joinPark, leavePark, park, rerollCallsign } from '../net/parkState.js';
 import * as sfx from '../audio/sfx.js';
+import { setMenuMusic } from '../audio/music.js';
 
 const _origin = new Vector3();
 const _dir = new Vector3();
@@ -233,6 +234,8 @@ export class MenuSystem extends createSystem({}) {
 
   private applyState(): void {
     this.menu.setVisible(app.state === 'menu');
+    // RESURFACE plays over the lobby; hitting PLAY fades the street quiet.
+    setMenuMusic(app.state === 'menu');
     this.closePause();
     if (app.state === 'menu') this.menu.redrawAll(this.hovered);
     this.lastState = app.state;

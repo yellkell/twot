@@ -1,13 +1,13 @@
 /**
  * The look foundation for passthrough KEEP IT UP.
  *
- * In an immersive-AR session the player's real room IS the sports hall, so
- * we do NOT draw a sky dome or a big floor — those would paint over the
- * passthrough feed. We keep neutral tone mapping plus a bright frutiger-aero
- * image-based light: swimming-pool sky above, warm court sheen below, so the
- * gloss white plastic, rubber hands and the ball pick up that
- * sunny-leisure-centre light. If the device can't do AR, IWSDK falls back to
- * a VR session and we paint a deep aqua backdrop.
+ * In an immersive-AR session the player's real room IS the court, so we do
+ * NOT draw a sky dome or a big floor — those would paint over the passthrough
+ * feed. We keep neutral tone mapping plus a night-city image-based light:
+ * cold neon-blue glow above, a sodium-lamp bounce below, so the rubber hands
+ * and the ball read like they're standing under a streetlight even in your
+ * living room. If the device can't do AR, IWSDK falls back to a VR session
+ * and we paint the night behind everything.
  */
 
 import { Color, IBLGradient, type World } from '@iwsdk/core';
@@ -26,12 +26,14 @@ export function setupEnvironment(world: World): void {
   world.scene.background = null;
   world.renderer.setClearColor(new Color(PALETTE.aquaDeep), 0);
 
-  // Aero sky above, sunlit court below — lighting only, never a visible dome.
+  // Cold city glow above, sodium bounce below — lighting only, never a
+  // visible dome. Brighter than the night sky itself: the game must stay
+  // readable, the grit comes from the colour temperature split.
   const env = world.createTransformEntity(undefined, { persistent: true });
   env.addComponent(IBLGradient, {
-    sky: rgba(PALETTE.sky),
-    equator: rgba(0xf6fbff),
-    ground: rgba(0xd8f0c8),
-    intensity: 1.15,
+    sky: rgba(0x9db8e8),
+    equator: rgba(0x8fa3b8),
+    ground: rgba(0x8a6a3c),
+    intensity: 1.0,
   });
 }

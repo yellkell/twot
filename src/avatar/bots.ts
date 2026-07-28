@@ -1,5 +1,5 @@
 /**
- * The sports-centre regulars — friendly aero mannequins: a glossy white
+ * The corner regulars — night-shift mannequins: a glossy white
  * head wearing the accent VISOR (it tracks the ball, so the visor sweeps
  * with the play), an accent jersey with shoulders and a collar, and a
  * deliberate spinning-top hover taper instead of legs — this club floats

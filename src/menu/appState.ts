@@ -7,7 +7,10 @@ import type { Difficulty } from '../config.js';
 
 export type AppState = 'menu' | 'playing';
 
-/** Backdrop: your real room (AR), or the lakeside pavilion (VR). */
+/**
+ * Backdrop: your real room (AR), or the underpass night court (VR). The
+ * stored value keeps its old name so saved settings survive the retheme.
+ */
 export type ViewMode = 'passthrough' | 'pavilion';
 
 export const app: {

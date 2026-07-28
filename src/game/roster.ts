@@ -1,5 +1,5 @@
 /**
- * The club roster: YOU plus the five sports-centre regulars, each with a
+ * The crew roster: YOU plus the five corner regulars, each with a
  * persistent stat sheet covering BOTH positions — outfield (shots, goals,
  * passes, half volleys, best combo) and between the sticks (saves, stints,
  * total seconds in goal → average time as keeper). Stats live in
@@ -60,14 +60,18 @@ function freshStats(): PlayerStats {
   };
 }
 
-/** The six of you. Bot names off the sports-centre league sheet. */
+/**
+ * The six of you — the corner crew, handles only, nobody's real name. The
+ * ids are the OLD names' storage keys on purpose: the ledger survives the
+ * retheme, because aura is forever.
+ */
 const SEED: Array<Pick<RosterPlayer, 'id' | 'name' | 'accent' | 'isHuman'>> = [
   { id: 'you', name: 'YOU', accent: PALETTE.aqua, isHuman: true },
-  { id: 'bazza', name: 'BAZZA', accent: PALETTE.lime, isHuman: false },
-  { id: 'chip', name: 'CHIPPY', accent: PALETTE.sun, isHuman: false },
-  { id: 'smiffy', name: 'SMIFFY', accent: PALETTE.bubblegum, isHuman: false },
-  { id: 'tucker', name: 'TUCKER', accent: PALETTE.violet, isHuman: false },
-  { id: 'ledge', name: 'THE LEDGE', accent: PALETTE.courtBlue, isHuman: false },
+  { id: 'bazza', name: 'WIRES', accent: PALETTE.lime, isHuman: false },
+  { id: 'chip', name: 'STACKS', accent: PALETTE.sun, isHuman: false },
+  { id: 'smiffy', name: 'GHOST', accent: PALETTE.bubblegum, isHuman: false },
+  { id: 'tucker', name: 'DIMES', accent: PALETTE.violet, isHuman: false },
+  { id: 'ledge', name: 'THE MAYOR', accent: PALETTE.courtBlue, isHuman: false },
 ];
 
 const STORE_KEY = 'kiu-club';
@@ -125,7 +129,7 @@ export interface Lineup {
   arc: string[];
 }
 
-/** You start dead centre of the arc; THE LEDGE starts in goal. */
+/** You start dead centre of the arc; THE MAYOR starts in goal. */
 export const lineup: Lineup = {
   keeper: 'ledge',
   arc: ['bazza', 'chip', 'you', 'smiffy', 'tucker'],

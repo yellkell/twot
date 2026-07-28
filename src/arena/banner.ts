@@ -1,6 +1,6 @@
 /**
  * The TWOT board — the title sign above the goal IS the scoreline of shame.
- * The word TWOT hangs there in aero glass with the O drawn as a football;
+ * The word TWOT hangs there in smoked glass with the O drawn as a football;
  * all four letters start ghosted, and every goal the current keeper concedes
  * LIGHTS the next one (T… TW… TWO… TWOT) with a big pop everyone can see.
  * Four letters = the keeper loses and the slap line forms.
@@ -16,7 +16,7 @@ import {
   type Object3D,
 } from 'three';
 import { GOAL } from '../config.js';
-import { aeroFont, boardGlow, boardPanel } from '../ui/aero.js';
+import { hudFont, boardGlow, boardPanel } from '../ui/street.js';
 
 const W = 1024;
 const H = 300;
@@ -107,7 +107,7 @@ export function drawWordmark(
   const ballR = px * 0.44;
   const gap = px * 0.19;
   const ballY = y - px * 0.048;
-  ctx.font = aeroFont(px, 900);
+  ctx.font = hudFont(px, 900);
   const wT = ctx.measureText('T').width;
   const wW = ctx.measureText('W').width;
   const total = wT + gap + wW + gap + ballR * 2 + gap + wT;
@@ -151,7 +151,7 @@ export function createTitleBanner(parent: Object3D): Mesh {
     const ballR = 92;
     const ballY = y - 10;
     const gap = 40;
-    ctx.font = aeroFont(px, 900);
+    ctx.font = hudFont(px, 900);
     const wT = ctx.measureText('T').width;
     const wW = ctx.measureText('W').width;
     const total = wT + gap + wW + gap + ballR * 2 + gap + wT;
@@ -182,7 +182,7 @@ export function createTitleBanner(parent: Object3D): Mesh {
         drawFootball(ctx, xs[i], ballY, ballR, isLit ? 1 : 0.22);
         continue;
       }
-      ctx.font = aeroFont(px, 900);
+      ctx.font = hudFont(px, 900);
       if (isLit) {
         ctx.save();
         ctx.shadowColor = '#ff2617';
@@ -191,7 +191,7 @@ export function createTitleBanner(parent: Object3D): Mesh {
         ctx.fillText(word[i], xs[i], y);
         ctx.restore();
         ctx.fillStyle = 'rgba(255,255,255,0.92)';
-        ctx.font = aeroFont(px, 900);
+        ctx.font = hudFont(px, 900);
         ctx.save();
         ctx.globalAlpha = 0.16;
         ctx.fillText(word[i], xs[i], y - 3);

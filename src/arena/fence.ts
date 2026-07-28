@@ -1,5 +1,5 @@
 /**
- * The chain-link fence behind the goal — no sports centre is complete
+ * The chain-link fence behind the goal — no backstreet cage is complete
  * without one. A diamond-lattice canvas texture tiled across a translucent
  * plane, gloss-white posts with an aqua top rail, standing at the back of
  * the net, wider than the goal and about two goals high.
@@ -54,7 +54,7 @@ function chainLinkTexture(): CanvasTexture {
   const tex = new CanvasTexture(canvas);
   tex.wrapS = tex.wrapT = RepeatWrapping;
   tex.minFilter = LinearMipMapLinearFilter;
-  // ~4 diamonds per metre reads as sports-centre gauge at a distance.
+  // ~4 diamonds per metre reads as street-cage gauge at a distance.
   tex.repeat.set(FENCE.halfWidth * 2 * 2, FENCE.height * 2);
   return tex;
 }

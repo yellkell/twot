@@ -1,5 +1,5 @@
 /**
- * The five sports-centre regulars. Each bot idles on its pedestal, watches
+ * The five corner regulars. Each bot idles on its pedestal, watches
  * the ball, and plays it through the SAME strike resolver you use — with a
  * synthetic "hand swing" whose speed matches the pass or shot it wants, so
  * power shots, half-volley rescues and saves all emerge from one law.
