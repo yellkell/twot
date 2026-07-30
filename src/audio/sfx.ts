@@ -2,8 +2,9 @@
  * Tiny WebAudio sound kit — every sound is synthesised at runtime (no asset
  * files to ship or load). The synth toolkit (`tone`, `whooshNoise`, `clank`,
  * `servo`) is harvested straight from Iron Balls; the sound set on top is
- * retuned for the night court: rubber thwacks, a pea whistle, pentatonic
- * combo bells, an air horn and a crowd that lives in bandpassed noise.
+ * retuned for the night court: rubber thwacks, a two-finger whistle,
+ * pentatonic combo bells, an air horn, and the onlookers on the wall living
+ * in bandpassed noise.
  *
  * The AudioContext can only start inside a user gesture, so we unlock it on
  * the first DOM interaction; after that, sounds triggered from the frame loop
@@ -127,8 +128,10 @@ function clank(base: number, gain = 0.2, dur = 0.3, delay = 0): void {
 }
 
 /**
- * The referee's pea whistle: two close tones beating against each other with
- * a touch of noise breath. `dur` short = a chirp, long = THE decision.
+ * THE WHISTLE — nobody down here is a referee, so this is two fingers and a
+ * lot of confidence: two close tones beating against each other with a touch
+ * of noise breath. `dur` short = a chirp, long = THE decision, and whoever
+ * blows it longest is right.
  */
 function whistle(dur: number, gain = 0.16, delay = 0): void {
   const c = ready();
@@ -150,7 +153,10 @@ function whistle(dur: number, gain = 0.16, delay = 0): void {
   whooshNoise(dur, gain * 0.3, 1800, 2600, delay);
 }
 
-/** A crowd swell living in shaped noise — murmurs, oohs and roars. */
+/**
+ * THE ONLOOKERS — not a stadium, just whoever's on the wall and passing by,
+ * living in shaped noise: murmurs, oohs, and the odd genuine roar.
+ */
 function crowd(dur: number, gain: number, lowHz: number, highHz: number, delay = 0): void {
   whooshNoise(dur, gain, lowHz, highHz, delay);
   whooshNoise(dur * 0.8, gain * 0.6, lowHz * 1.6, highHz * 0.8, delay + dur * 0.15);
@@ -225,7 +231,7 @@ export function shotWhoosh(): void {
   whooshNoise(0.3, 0.2, 380, 1900);
 }
 
-/** GOAL — air horn, crowd roar, a little bell run on top. */
+/** GOAL — air horn, the wall goes up, a little bell run on top. */
 export function goalHorn(): void {
   for (const f of [233, 311, 466]) {
     tone({ freq: f, type: 'sawtooth', dur: 0.85, gain: 0.09 });
@@ -237,7 +243,7 @@ export function goalHorn(): void {
   );
 }
 
-/** SAVED — a deep rubbery thud off the keeper's mitts and a crowd "OOH". */
+/** SAVED — a deep rubbery thud off the keeper's mitts and an "OOH" off the wall. */
 export function saveThump(): void {
   tone({ freq: 110, to: 40, type: 'sine', dur: 0.26, gain: 0.34 });
   whooshNoise(0.14, 0.2, 260, 90);
@@ -298,7 +304,7 @@ export function twotLetter(n: number): void {
   crowd(0.8, 0.1, 260, 1000, 0.1);
 }
 
-/** The word completes — doom klaxon + the crowd smelling blood. */
+/** The word completes — doom klaxon + the street smelling blood. */
 export function twotComplete(): void {
   for (const d of [0, 0.5]) {
     tone({ freq: 311, type: 'square', dur: 0.32, gain: 0.11, delay: d });

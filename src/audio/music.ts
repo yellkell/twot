@@ -8,11 +8,25 @@
  * Browsers only allow audio after a user gesture, so `setMenuMusic(true)`
  * may be refused on the very first frame; we retry on the next DOM
  * interaction (the same unlock dance sfx.ts does for the AudioContext).
+ *
+ * TWO ENCODINGS, and the order matters. The track is offered as WebM/Opus
+ * first and AAC/m4a second, because AAC is a *licensed* codec: the Quest
+ * Browser and official Chrome/Edge/Safari builds decode it, but plain
+ * open-source Chromium builds ship without it and play silence. Opus covers
+ * Chromium and Firefox everywhere and is the smaller file, so most players
+ * fetch that; the m4a stays for Safari/iOS, which won't touch Opus in a
+ * WebM container. The browser picks — that's what <source> election is for.
  */
 
 const VOLUME = 0.55;
 const FADE_IN = 1.6; // s — the lobby lights come up
 const FADE_OUT = 2.2; // s — hitting PLAY pulls the fader down
+
+/** Preference order: smaller-and-more-portable first, licensed second. */
+const SOURCES: Array<[file: string, mime: string]> = [
+  ['resurface.webm', 'audio/webm; codecs="opus"'],
+  ['resurface.m4a', 'audio/mp4; codecs="mp4a.40.2"'],
+];
 
 let el: HTMLAudioElement | null = null;
 let wanted = false; // should the theme be sounding right now?
@@ -22,12 +36,29 @@ function ensureElement(): HTMLAudioElement | null {
   if (typeof document === 'undefined') return null;
   if (!el) {
     el = document.createElement('audio');
-    // BASE_URL is './' (vite.config base) — resolves next to index.html both
-    // on the dev server and under the GitHub Pages subpath.
-    el.src = `${import.meta.env.BASE_URL}audio/resurface.m4a`;
     el.loop = true;
     el.preload = 'auto';
     el.volume = 0;
+    for (const [file, mime] of SOURCES) {
+      const source = document.createElement('source');
+      // BASE_URL is './' (vite.config base) — resolves next to index.html
+      // both on the dev server and under the GitHub Pages subpath.
+      source.src = `${import.meta.env.BASE_URL}audio/${file}`;
+      source.type = mime;
+      el.appendChild(source);
+    }
+    // If EVERY source is undecodable the element errors instead of playing,
+    // and silent menus are miserable to debug — so say so out loud, once.
+    el.addEventListener('error', () => {
+      // eslint-disable-next-line no-console
+      console.warn('[TWOT] the theme has no playable source in this browser');
+    });
+    // Parented (hidden) rather than detached: attached media elements are
+    // the better-supported path across browsers, and it means the theme can
+    // actually be inspected in devtools when someone asks why it's quiet.
+    el.id = 'twot-theme';
+    el.hidden = true;
+    document.body.appendChild(el);
   }
   return el;
 }

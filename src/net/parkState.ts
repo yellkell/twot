@@ -56,8 +56,8 @@ function saveCallsign(name: string): void {
 /** Accent hashes off the callsign, so a reroll re-kits you too. */
 export function accentFor(callsign: string): number {
   const kit = [
-    PALETTE.aqua, PALETTE.lime, PALETTE.sun, PALETTE.bubblegum,
-    PALETTE.violet, PALETTE.courtBlue, PALETTE.ember, PALETTE.auraPlus,
+    PALETTE.aqua, PALETTE.lime, PALETTE.sun, PALETTE.magenta,
+    PALETTE.violet, PALETTE.electric, PALETTE.ember, PALETTE.auraPlus,
   ];
   let h = 0;
   for (let i = 0; i < callsign.length; i++) h = (h * 31 + callsign.charCodeAt(i)) >>> 0;

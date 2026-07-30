@@ -69,9 +69,9 @@ const SEED: Array<Pick<RosterPlayer, 'id' | 'name' | 'accent' | 'isHuman'>> = [
   { id: 'you', name: 'YOU', accent: PALETTE.aqua, isHuman: true },
   { id: 'bazza', name: 'WIRES', accent: PALETTE.lime, isHuman: false },
   { id: 'chip', name: 'STACKS', accent: PALETTE.sun, isHuman: false },
-  { id: 'smiffy', name: 'GHOST', accent: PALETTE.bubblegum, isHuman: false },
+  { id: 'smiffy', name: 'GHOST', accent: PALETTE.magenta, isHuman: false },
   { id: 'tucker', name: 'DIMES', accent: PALETTE.violet, isHuman: false },
-  { id: 'ledge', name: 'THE MAYOR', accent: PALETTE.courtBlue, isHuman: false },
+  { id: 'ledge', name: 'THE MAYOR', accent: PALETTE.electric, isHuman: false },
 ];
 
 const STORE_KEY = 'kiu-club';

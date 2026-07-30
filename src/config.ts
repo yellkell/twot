@@ -271,19 +271,18 @@ export const LOST_BALL_TIMEOUT = 8;
  * Backstreet neon palette: night-city dark under everything, and every accent
  * is a light source — electric cyan, acid green, sodium orange, hot magenta —
  * spray-can colours against wet concrete, plus the fire ramp riding
- * underneath it all. The old aero key names survive; the optimism didn't.
+ * underneath it all. Nothing in here is a pastel any more.
  */
 export const PALETTE = {
-  sky: 0x0b1020, // light-polluted night, not a daytime sky
   aqua: 0x2fd9ff, // electric cyan — signage, lasers, your accent
   aquaDeep: 0x0a2e40,
   lime: 0xb4ff2e, // acid green — the LIVE colour
   sun: 0xffa41c, // sodium-vapour orange
-  bubblegum: 0xff3fa4, // hot magenta neon
+  magenta: 0xff3fa4, // hot magenta neon
   violet: 0xa46bff,
   white: 0xe9f1f4,
-  glassWhite: 0xc9dbe4,
-  courtBlue: 0x3b7ef6, // electric blue
+  chrome: 0xc9dbe4,
+  electric: 0x3b7ef6, // electric blue
   ember: 0xff7a18, // the fire keeps its Iron Balls soul
   flame: 0xffc04d,
   whiteHot: 0xfff3cf,

@@ -25,7 +25,7 @@ function glossWhite(): MeshStandardMaterial {
     color: PALETTE.white,
     metalness: 0.35,
     roughness: 0.18,
-    emissive: PALETTE.glassWhite,
+    emissive: PALETTE.chrome,
     emissiveIntensity: 0.06,
   });
 }

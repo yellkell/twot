@@ -70,11 +70,11 @@ function makeRimRing(): { line: Line; mat: LineBasicMaterial } {
 function makeStation(accent: number): StationRig {
   const group = new Group();
 
-  // The accent has to READ as the platform's colour, in passthrough and under
-  // the bright pavilion sky alike. A near-white base plus a faint emissive was
-  // washing to plain white the moment the sky's env map lit it — so tint the
-  // base itself toward the accent, drop the env reflection right down, and let
-  // a strong accent emissive carry the colour even in shadow.
+  // The accent has to READ as the platform's colour in any room you play in,
+  // bright or dim. A near-white base plus a faint emissive washed to plain
+  // white the moment an env map lit it — so tint the base itself toward the
+  // accent, drop the env reflection right down, and let a strong accent
+  // emissive carry the colour even in shadow.
   const base = new Color(accent).lerp(new Color(0xffffff), 0.24);
   const slabMat = new MeshStandardMaterial({
     color: base,

@@ -1,13 +1,14 @@
 /**
- * The look foundation for passthrough KEEP IT UP.
+ * The look foundation for TWOT, which is passthrough and nothing else.
  *
- * In an immersive-AR session the player's real room IS the court, so we do
- * NOT draw a sky dome or a big floor — those would paint over the passthrough
- * feed. We keep neutral tone mapping plus a night-city image-based light:
- * cold neon-blue glow above, a sodium-lamp bounce below, so the rubber hands
- * and the ball read like they're standing under a streetlight even in your
- * living room. If the device can't do AR, IWSDK falls back to a VR session
- * and we paint the night behind everything.
+ * The player's real room IS the court, so we NEVER draw a sky dome, a floor,
+ * or any backdrop of our own — all of it would paint over the passthrough
+ * feed, and this game has no other mode to draw one for. What we do own is
+ * the LIGHT: neutral tone mapping plus a night-street image-based light —
+ * cold glow above, sodium bounce below — so the rubber hands and the ball
+ * read like a streetlight found them, whatever your living room is doing.
+ * If the device can't do AR, IWSDK falls back to VR and the same court
+ * stands against black.
  */
 
 import { Color, IBLGradient, type World } from '@iwsdk/core';

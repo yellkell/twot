@@ -19,7 +19,7 @@ import {
   Vector3,
   type Intersection,
 } from 'three';
-import { app, saveDifficulty, saveView, type AppState } from '../menu/appState.js';
+import { app, saveDifficulty, type AppState } from '../menu/appState.js';
 import { createMenu, createPausePanel, type Menu, type MenuAction, type MenuPanel, type PanelId } from '../menu/menu.js';
 import { resetClub } from '../game/roster.js';
 import { joinPark, leavePark, park, rerollCallsign } from '../net/parkState.js';
@@ -117,12 +117,7 @@ export class MenuSystem extends createSystem({}) {
       if (hit.uv && pads[hand]?.getButtonDown(InputComponent.Trigger)) {
         const action = this.pause.hitTest(hit.uv.x, hit.uv.y);
         if (action === 'resume') this.closePause();
-        else if (action === 'toggle-view') {
-          sfx.uiClick();
-          app.view = app.view === 'pavilion' ? 'passthrough' : 'pavilion';
-          saveView();
-          this.pause.redraw(true);
-        } else if (action === 'leave') {
+        else if (action === 'leave') {
           sfx.uiClick();
           this.closePause();
           app.state = 'menu';
@@ -151,11 +146,6 @@ export class MenuSystem extends createSystem({}) {
       case 'toggle-difficulty':
         app.difficulty = app.difficulty === 'pro' ? 'casual' : 'pro';
         saveDifficulty();
-        break;
-      case 'toggle-view':
-        // PavilionSystem watches app.view and swaps the world over.
-        app.view = app.view === 'pavilion' ? 'passthrough' : 'pavilion';
-        saveView();
         break;
       case 'reset-stats':
         resetClub();
@@ -187,10 +177,10 @@ export class MenuSystem extends createSystem({}) {
 
   private makePointer(): Pointer {
     const geo = new BufferGeometry().setFromPoints([new Vector3(), new Vector3(0, 0, -1)]);
-    const line = new Line(geo, new LineBasicMaterial({ color: 0x29b6f6, transparent: true, opacity: 0.85 }));
+    const line = new Line(geo, new LineBasicMaterial({ color: 0x2fd9ff, transparent: true, opacity: 0.85 }));
     line.name = 'menu-pointer';
     line.frustumCulled = false;
-    const dot = new Mesh(new SphereGeometry(0.012, 12, 10), new MeshBasicMaterial({ color: 0x9be82a }));
+    const dot = new Mesh(new SphereGeometry(0.012, 12, 10), new MeshBasicMaterial({ color: 0xb4ff2e }));
     dot.visible = false;
     this.scene.add(line);
     this.scene.add(dot);

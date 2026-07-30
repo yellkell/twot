@@ -42,7 +42,6 @@ export type PanelId = 'play' | 'stats' | 'howto' | 'pause';
 export type MenuAction =
   | 'play'
   | 'toggle-difficulty'
-  | 'toggle-view'
   | 'reset-stats'
   | 'resume'
   | 'leave'
@@ -53,7 +52,9 @@ export type MenuAction =
 const PW = 512;
 const PH = 400;
 /** The PLAY pane runs taller — room for the wordmark AND the button stack. */
-const PLAY_H = 460;
+const PLAY_H = 406;
+/** The pause pane is shorter still: three slots became two. */
+const PAUSE_H = 320;
 
 export interface MenuPanel {
   id: PanelId;
@@ -141,21 +142,10 @@ function drawPlay(ctx: CanvasRenderingContext2D, hover: boolean): void {
     app.difficulty === 'pro' ? SIGNAL.sun : SIGNAL.aqua,
     hover,
   );
-  boardButton(
-    ctx,
-    116,
-    322,
-    PW - 232,
-    46,
-    app.view === 'pavilion' ? 'VIEW: UNDERPASS' : 'VIEW: PASSTHROUGH',
-    app.view === 'pavilion' ? SIGNAL.violet : SIGNAL.aqua,
-    hover,
-  );
-
   // Callsign row: the name other punters see, with the reroll die.
-  boardLabel(ctx, 'CALLSIGN', 92, 396, 'left', 16);
-  boardGlow(ctx, park.callsign, 196, 396, 20, '#7ed6ff', 'left', 800);
-  boardButton(ctx, 368, 382, 48, 28, '⟳', SIGNAL.aqua, hover);
+  boardLabel(ctx, 'CALLSIGN', 92, 342, 'left', 16);
+  boardGlow(ctx, park.callsign, 196, 342, 20, '#7ed6ff', 'left', 800);
+  boardButton(ctx, 368, 328, 48, 28, '⟳', SIGNAL.aqua, hover);
 
   ctx.font = hudFont(17, 700);
   ctx.textAlign = 'center';
@@ -165,7 +155,7 @@ function drawPlay(ctx: CanvasRenderingContext2D, hover: boolean): void {
       ? `last session — best combo ×${rally.bestCombo}`
       : 'press A in-game to pause or leave',
     PW / 2,
-    436,
+    382,
   );
 }
 
@@ -177,8 +167,7 @@ function hitPlay(u: number, v: number): MenuAction | null {
     return park.status === 'in-park' ? 'leave-park' : 'join-park';
   }
   if (x >= 116 && x <= PW - 116 && y >= 268 && y <= 314) return 'toggle-difficulty';
-  if (x >= 116 && x <= PW - 116 && y >= 322 && y <= 368) return 'toggle-view';
-  if (x >= 368 && x <= 416 && y >= 382 && y <= 410) return 'reroll-callsign';
+  if (x >= 368 && x <= 416 && y >= 328 && y <= 356) return 'reroll-callsign';
   return null;
 }
 
@@ -273,42 +262,33 @@ function drawHowto(ctx: CanvasRenderingContext2D, _hover: boolean): void {
 
 /**
  * The in-game pause panel — press A (or X) to summon/dismiss it.
- * Three slots: back to the ball, flip the view, or back to the lobby.
+ * Two slots: back to the ball, or back to the lobby. (There used to be a
+ * third that flipped the backdrop; the game is passthrough only now.)
  */
 function drawPause(ctx: CanvasRenderingContext2D, hover: boolean): void {
-  boardPanel(ctx, 8, 8, PW - 16, PH - 16, 34);
+  boardPanel(ctx, 8, 8, PW - 16, PAUSE_H - 16, 34);
   ctx.textBaseline = 'middle';
   boardGlow(ctx, 'PAUSED', PW / 2, 56, 46, BOARD.value, 'center');
   boardButton(ctx, 96, 104, PW - 192, 70, 'RESUME', SIGNAL.lime, hover);
-  boardButton(
-    ctx,
-    96,
-    190,
-    PW - 192,
-    70,
-    app.view === 'pavilion' ? 'VIEW: UNDERPASS' : 'VIEW: PASSTHROUGH',
-    app.view === 'pavilion' ? SIGNAL.violet : SIGNAL.aqua,
-    hover,
-  );
-  boardButton(ctx, 96, 276, PW - 192, 70, 'LEAVE — LOBBY', SIGNAL.danger, hover);
+  boardButton(ctx, 96, 190, PW - 192, 70, 'LEAVE — LOBBY', SIGNAL.danger, hover);
   ctx.font = hudFont(19, 700);
   ctx.textAlign = 'center';
   ctx.fillStyle = BOARD.slate;
-  ctx.fillText('press A to dismiss', PW / 2, 368);
+  ctx.fillText('press A to dismiss', PW / 2, 288);
 }
 
 function hitPause(u: number, v: number): MenuAction | null {
   const x = u * PW;
-  const y = (1 - v) * PH;
+  const y = (1 - v) * PAUSE_H;
   if (x >= 96 && x <= PW - 96 && y >= 104 && y <= 174) return 'resume';
-  if (x >= 96 && x <= PW - 96 && y >= 190 && y <= 260) return 'toggle-view';
-  if (x >= 96 && x <= PW - 96 && y >= 276 && y <= 346) return 'leave';
+  if (x >= 96 && x <= PW - 96 && y >= 190 && y <= 260) return 'leave';
   return null;
 }
 
 /** Standalone pause panel (not part of the lobby group). */
 export function createPausePanel(): MenuPanel {
-  const panel = makePanel('pause', 0.62, 0.48, drawPause, hitPause);
+  // 0.62 × 0.388 keeps the canvas aspect (512 × 320) square-on.
+  const panel = makePanel('pause', 0.62, 0.388, drawPause, hitPause, PW, PAUSE_H);
   panel.mesh.position.set(0, 1.45, -0.95);
   panel.mesh.visible = false;
   return panel;
@@ -318,7 +298,8 @@ export function createMenu(scene: Scene): Menu {
   const group = new Group();
   group.name = 'lobby-menu';
 
-  const play = makePanel('play', 1.0, 0.9, drawPlay, hitPlay, PW, PLAY_H);
+  // 1.0 × 0.79 keeps the canvas aspect (512 × 406) square-on.
+  const play = makePanel('play', 1.0, 0.79, drawPlay, hitPlay, PW, PLAY_H);
   play.mesh.position.set(0, 1.5, -1.55);
 
   const stats = makePanel('stats', 1.1, 0.83, drawStats, hitStats, 640, 480);

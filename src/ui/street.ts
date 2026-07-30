@@ -5,8 +5,7 @@
  * scoreboard glass every surface wears: the goal HUD, the title banner, the
  * back-wall LED feed and the lobby menu. It reads like kit that's been
  * bolted to a wall for years and never once lied about a stat. One visual
- * language, one file (the same job aero.ts did when this was a leisure
- * centre — the optimism got painted over).
+ * language, one file (the same job industrial.ts did for Iron Balls).
  */
 
 export const SIGNAL = {
@@ -70,7 +69,7 @@ export const BOARD = {
 /**
  * The smoked-glass board face: near-black gradient, cold neon rim, and a
  * faint scanline raster — it's an LED panel someone wired up under a bridge,
- * not a leisure-centre lens.
+ * not a showroom lens.
  */
 export function boardPanel(
   ctx: CanvasRenderingContext2D,
